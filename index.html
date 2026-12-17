@@ -1,105 +1,343 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Moon Cycle</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌙</text></svg>" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="description" content="Moon Cycle: live Moon phase, an interactive 3D Moon, a lunar calendar, a surface explorer, eclipse dates and a personal observation journal." />
+  <title>Moon Cycle</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23cdd6ea' d='M20 14.6A8.6 8.6 0 1 1 9.4 4a7.2 7.2 0 0 0 10.6 10.6z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <div class="stage" id="stage">
+  <header class="topbar">
+    <a class="brand" href="#/observe" aria-label="Moon Cycle, home">
+      <span class="brand__mark" data-icon="logo" data-icon-size="22"></span>
+      <span class="brand__name">Moon Cycle</span>
+    </a>
 
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand__emoji" aria-hidden="true">🌙</span>
-        <span class="brand__name">Moon Cycle</span>
+    <nav class="nav" aria-label="Sections">
+      <a class="nav__link" href="#/observe" data-nav="observe"><span data-icon="observe"></span><span class="nav__label">Observe</span></a>
+      <a class="nav__link" href="#/calendar" data-nav="calendar"><span data-icon="calendar"></span><span class="nav__label">Calendar</span></a>
+      <a class="nav__link" href="#/surface" data-nav="surface"><span data-icon="surface"></span><span class="nav__label">Surface</span></a>
+      <a class="nav__link" href="#/events" data-nav="events"><span data-icon="eclipse"></span><span class="nav__label">Eclipses</span></a>
+      <a class="nav__link" href="#/journal" data-nav="journal"><span data-icon="journal"></span><span class="nav__label">Journal</span></a>
+    </nav>
+
+    <button type="button" class="icon-btn" id="settings-toggle" aria-expanded="false" aria-controls="settings-panel" aria-label="Settings">
+      <span data-icon="sliders"></span>
+    </button>
+  </header>
+
+  <!-- Settings -->
+  <aside class="settings-panel" id="settings-panel" aria-labelledby="settings-title">
+    <h2 id="settings-title" class="settings-panel__title">Settings</h2>
+
+    <div class="setting">
+      <label class="switch"><input type="checkbox" data-setting="liveMode" /><span class="switch__track"></span><span>Live mode</span></label>
+      <p class="setting__hint">Follow the current time and update the readout every minute. Choosing another date turns this off.</p>
+    </div>
+    <div class="setting">
+      <label class="switch"><input type="checkbox" data-setting="autoRotate" /><span class="switch__track"></span><span>Auto-rotate Moon</span></label>
+      <p class="setting__hint">Slowly spins the 3D Moon when you are not touching it. Dragging pauses it briefly.</p>
+    </div>
+    <div class="setting">
+      <label class="switch"><input type="checkbox" data-setting="motion" /><span class="switch__track"></span><span>Reduce motion</span></label>
+      <p class="setting__hint">Stops spinning and shortens transitions. Follows your system setting when that is on.</p>
+    </div>
+    <fieldset class="setting">
+      <legend>Where you observe from</legend>
+      <div class="seg">
+        <label><input type="radio" name="hemisphere" value="north" data-setting="hemisphere" /><span>Northern hemisphere</span></label>
+        <label><input type="radio" name="hemisphere" value="south" data-setting="hemisphere" /><span>Southern hemisphere</span></label>
       </div>
-      <button class="icon-btn" id="settings-toggle" aria-expanded="false" aria-controls="settings-panel" title="Settings">
-        ⚙️
-      </button>
-    </header>
+      <p class="setting__hint">The Moon appears upside down from the south, so a waxing crescent is lit on the left instead of the right.</p>
+    </fieldset>
+    <div class="setting">
+      <label class="setting__label" for="setting-timeformat">Clock</label>
+      <select id="setting-timeformat" data-setting="timeFormat">
+        <option value="auto">Use my device's format</option>
+        <option value="24">24-hour</option>
+        <option value="12">12-hour</option>
+      </select>
+    </div>
+    <fieldset class="setting">
+      <legend>Calendar week starts on</legend>
+      <div class="seg">
+        <label><input type="radio" name="weekStart" value="0" data-setting="weekStart" /><span>Sunday</span></label>
+        <label><input type="radio" name="weekStart" value="1" data-setting="weekStart" /><span>Monday</span></label>
+      </div>
+    </fieldset>
+    <div class="setting">
+      <p class="setting__label">Location for eclipse visibility</p>
+      <p class="setting__value"><span data-icon="pin" data-icon-size="16"></span> <span id="setting-location-text">Not set</span>
+        <button type="button" class="btn btn--ghost btn--small" id="setting-location-clear" hidden>Clear</button></p>
+      <p class="setting__hint">Set on the Eclipses page. It stays in this browser.</p>
+    </div>
 
-    <aside class="settings-panel" id="settings-panel">
-      <h2 class="settings-panel__title">✨ Settings</h2>
-      <label class="setting-row">
-        <span>🔄 Auto-rotate Moon</span>
-        <input type="checkbox" id="setting-autorotate" />
-      </label>
-      <label class="setting-row">
-        <span>🕒 Live update (follow now)</span>
-        <input type="checkbox" id="setting-livemode" />
-      </label>
-      <p class="settings-panel__hint">Live mode keeps the phase synced to the current moment and disables manual date browsing updates from drifting.</p>
-    </aside>
+    <p class="setting__note" id="setting-storage-note" hidden>Your browser is blocking storage, so preferences will reset when you close this page.</p>
+    <div class="settings-panel__foot">
+      <button type="button" class="btn btn--ghost" id="setting-reset">Reset preferences</button>
+    </div>
 
-    <main class="layout">
+    <details class="about">
+      <summary>About the data</summary>
+      <p>Moon phases and their times are calculated in your browser using algorithms from Jean Meeus's <em>Astronomical Algorithms</em>. Times are accurate to a few minutes; illumination is accurate to under half a percentage point.</p>
+      <p>Eclipse dates, types and visibility regions come from NASA's Goddard Space Flight Center eclipse tables (Fred Espenak). The Moon image is a NASA photomosaic.</p>
+    </details>
+  </aside>
 
-      <section class="hero">
-        <div class="moon-canvas" id="moon-canvas" aria-label="Interactive 3D model of the Moon — drag to rotate"></div>
+  <main id="main" tabindex="-1">
 
-        <div class="hero__readout">
-          <div class="phase-name">
-            <span class="phase-name__emoji" id="phase-emoji">🌕</span>
-            <h1 class="phase-name__text" id="phase-name">Full Moon</h1>
+    <!-- OBSERVE -->
+    <section class="view" id="view-observe" data-view="observe" aria-labelledby="h-observe">
+      <div class="observe">
+        <div class="observe__moon" id="slot-observe">
+          <div class="moon-stage" id="moon-stage">
+            <div class="moon-canvas" id="moon-canvas" tabindex="0" role="group"
+                 aria-label="Interactive 3D Moon. Drag, or use the arrow keys, to rotate it. Press Home to reset the view."></div>
+            <div class="moon-fallback" id="moon-fallback" hidden></div>
+            <div class="moon-overlay" id="moon-status" role="status"><span class="spinner" aria-hidden="true"></span><span>Loading the Moon…</span></div>
+            <div class="moon-tools">
+              <button type="button" class="btn btn--ghost btn--small" id="btn-reset-view"><span data-icon="reset" data-icon-size="16"></span>Reset view</button>
+              <label class="switch switch--small"><input type="checkbox" id="tool-autorotate" /><span class="switch__track"></span><span>Auto-rotate</span></label>
+            </div>
+            <p class="moon-hint" id="moon-hint">Drag to rotate · arrow keys work too</p>
           </div>
+        </div>
+
+        <div class="observe__info">
+          <header class="readout">
+            <div class="readout__top">
+              <span id="live-pill"></span>
+              <span class="clock"><span class="visually-hidden">Local time </span><time id="live-clock">--:--:--</time></span>
+            </div>
+            <h1 class="phase-title" id="h-observe"><span id="phase-icon" class="phase-title__icon"></span><span id="phase-name">Moon</span></h1>
+            <p class="readout__date" id="selected-date-label"></p>
+          </header>
+
           <dl class="stats">
-            <div class="stats__item">
-              <dt>Illumination</dt>
-              <dd id="stat-illumination">100%</dd>
+            <div class="stat stat--illum">
+              <dt><button type="button" class="term" data-term="illumination">Illumination</button></dt>
+              <dd id="stat-illum">–</dd>
+              <div class="meter" aria-hidden="true"><span id="illum-bar"></span></div>
             </div>
-            <div class="stats__item">
-              <dt>Moon age</dt>
-              <dd id="stat-age">14.8 days</dd>
+            <div class="stat">
+              <dt><button type="button" class="term" data-term="age">Moon age</button></dt>
+              <dd id="stat-age">–</dd>
+              <p class="stat__sub" id="stat-age-sub">of a 29.5-day cycle</p>
             </div>
-            <div class="stats__item">
+            <div class="stat">
               <dt>Trend</dt>
-              <dd id="stat-trend">Waning ↓</dd>
+              <dd id="stat-trend">–</dd>
+              <p class="stat__sub" id="stat-trend-sub"></p>
+            </div>
+            <div class="stat">
+              <dt>Next full moon</dt>
+              <dd id="stat-next-full">–</dd>
+              <p class="stat__sub" id="stat-next-full-sub"></p>
             </div>
           </dl>
-          <p class="hint">🖱️ Drag the Moon to look around</p>
+          <p class="next-eclipse" id="next-eclipse"></p>
+
+          <section class="block" aria-labelledby="h-date">
+            <h2 class="block__title" id="h-date">Date</h2>
+            <div class="date-controls" role="group" aria-label="Date navigation">
+              <button type="button" class="icon-btn" id="btn-prev" aria-label="Previous day" title="Previous day (Left arrow)"><span data-icon="chevron-left"></span></button>
+              <input type="date" id="date-input" aria-label="Selected date" min="1900-01-01" max="2100-12-31" />
+              <button type="button" class="icon-btn" id="btn-next" aria-label="Next day" title="Next day (Right arrow)"><span data-icon="chevron-right"></span></button>
+            </div>
+            <div class="date-controls date-controls--row2">
+              <button type="button" class="btn btn--ghost" id="btn-prev-phase"><span data-icon="skip-back" data-icon-size="16"></span>Previous phase</button>
+              <button type="button" class="btn btn--primary" id="btn-today"><span data-icon="today" data-icon-size="16"></span>Today</button>
+              <button type="button" class="btn btn--ghost" id="btn-next-phase">Next phase<span data-icon="skip-forward" data-icon-size="16"></span></button>
+            </div>
+          </section>
+
+          <section class="block" aria-labelledby="h-upcoming">
+            <h2 class="block__title" id="h-upcoming">Upcoming phases</h2>
+            <div class="phase-grid" id="upcoming-grid"></div>
+          </section>
         </div>
-      </section>
-
-      <section class="date-controls" aria-label="Date navigation">
-        <button class="nav-btn" id="btn-prev" title="Previous day">◀</button>
-        <button class="nav-btn nav-btn--today" id="btn-today">📅 Today</button>
-        <input type="date" id="date-input" class="date-input" />
-        <button class="nav-btn" id="btn-next" title="Next day">▶</button>
-      </section>
-
-      <div class="date-info" aria-live="polite">
-        <p class="live-clock" id="live-clock">🕒 --:--:--</p>
-        <span class="selected-date" id="selected-date-label"></span>
       </div>
 
-      <section class="upcoming" aria-label="Upcoming moon phases">
-        <h2 class="section-title">Upcoming phases</h2>
-        <div class="upcoming__grid" id="upcoming-grid"></div>
+      <section class="block block--timeline" aria-labelledby="h-timeline">
+        <h2 class="block__title" id="h-timeline">Lunar timeline</h2>
+        <div class="timeline" id="timeline-strip" role="group" aria-label="Days around the selected date"></div>
       </section>
+    </section>
 
-      <section class="timeline" aria-label="Moon phase timeline">
-        <h2 class="section-title">🗓️ Timeline</h2>
-        <div class="timeline__strip" id="timeline-strip"></div>
+    <!-- CALENDAR -->
+    <section class="view" id="view-calendar" data-view="calendar" aria-labelledby="h-calendar" hidden>
+      <header class="view-head">
+        <h1 id="h-calendar">Lunar calendar</h1>
+        <p class="view-lead">Every day's phase at a glance, with the exact times of new moon, first quarter, full moon and last quarter.</p>
+      </header>
+      <div class="calendar-layout">
+        <div class="panel">
+          <div class="cal-bar">
+            <button type="button" class="icon-btn" id="cal-prev" aria-label="Previous month"><span data-icon="chevron-left"></span></button>
+            <h2 class="cal-bar__title" id="cal-title" aria-live="polite">Month</h2>
+            <button type="button" class="icon-btn" id="cal-next" aria-label="Next month"><span data-icon="chevron-right"></span></button>
+          </div>
+          <div class="cal-jump">
+            <label class="visually-hidden" for="cal-month">Month</label>
+            <select id="cal-month"></select>
+            <label class="visually-hidden" for="cal-year">Year</label>
+            <input type="number" id="cal-year" min="1900" max="2100" inputmode="numeric" />
+            <button type="button" class="btn btn--ghost btn--small" id="cal-today">Today</button>
+          </div>
+          <div class="cal-grid" id="cal-grid" role="grid" aria-labelledby="cal-title"></div>
+          <ul class="legend" aria-label="Calendar key">
+            <li><span class="legend__swatch legend__swatch--today"></span>Today</li>
+            <li><span class="legend__swatch legend__swatch--phase"></span>Primary phase</li>
+            <li><span class="mark mark--eclipse"></span>Eclipse</li>
+            <li><span class="mark mark--journal"></span>Journal entry</li>
+          </ul>
+        </div>
+        <aside class="panel day-panel" id="day-panel" aria-live="polite" aria-label="Selected date"></aside>
+      </div>
+      <section class="panel" aria-labelledby="h-month-phases">
+        <h2 class="panel__title" id="h-month-phases">Phases this month</h2>
+        <ul class="phase-list" id="month-phases"></ul>
       </section>
+    </section>
 
-    </main>
+    <!-- SURFACE -->
+    <section class="view" id="view-surface" data-view="surface" aria-labelledby="h-surface" hidden>
+      <header class="view-head">
+        <h1 id="h-surface">Surface explorer</h1>
+        <p class="view-lead">Pick a landmark and the Moon turns to show it. Positions use <button type="button" class="term" data-term="selenographic">selenographic</button> coordinates.</p>
+      </header>
+      <div class="surface-layout">
+        <div class="surface-moon" id="slot-surface"></div>
+        <div class="surface-side">
+          <ul class="landmark-list" id="landmark-list"></ul>
+          <div class="lighting" role="group" aria-label="Moon lighting">
+            <span class="lighting__label">Lighting</span>
+            <div class="seg seg--buttons" id="lighting-toggle">
+              <button type="button" data-lighting="full" aria-pressed="true">Study (fully lit)</button>
+              <button type="button" data-lighting="phase" aria-pressed="false">Match phase</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="surface-detail">
+        <article class="panel landmark-detail" id="landmark-detail" aria-live="polite"></article>
+        <section class="panel" aria-labelledby="h-map">
+          <h2 class="panel__title" id="h-map">Map of the Moon</h2>
+          <div class="flatmap" id="flatmap"></div>
+          <p class="muted small">Flat map: the centre is the side that faces Earth, and the left and right edges meet on the far side. Positions of large features are their centres.</p>
+        </section>
+      </div>
+    </section>
 
-    <footer class="footer">
-      <span>Moon imagery from NASA's Scientific Visualization Studio · Lunar phase calculated locally, no data leaves your browser</span>
-    </footer>
+    <!-- ECLIPSES -->
+    <section class="view" id="view-events" data-view="events" aria-labelledby="h-events" hidden>
+      <header class="view-head">
+        <h1 id="h-events">Eclipses</h1>
+        <p class="view-lead">Upcoming lunar and solar eclipses. <strong>Global</strong> details are where on Earth an eclipse can be seen; <strong>At your location</strong> is worked out for the place you choose.</p>
+      </header>
+      <div class="events-layout">
+        <div class="events-side">
+          <section class="panel" id="location-panel" aria-labelledby="h-location"></section>
+          <div class="panel">
+            <h2 class="panel__title">Show</h2>
+            <div class="seg seg--buttons" id="events-filters" role="group" aria-label="Eclipse type">
+              <button type="button" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" data-filter="lunar" aria-pressed="false">Lunar</button>
+              <button type="button" data-filter="solar" aria-pressed="false">Solar</button>
+            </div>
+            <label class="check"><input type="checkbox" id="events-past" /> Show past eclipses</label>
+          </div>
+          <p class="muted small">Source: NASA GSFC eclipse tables by Fred Espenak, 2026–2030. Times are shown in your device's time zone, and in UTC.</p>
+        </div>
+        <ol class="event-list" id="event-list"></ol>
+      </div>
+    </section>
 
-  </div>
+    <!-- JOURNAL -->
+    <section class="view" id="view-journal" data-view="journal" aria-labelledby="h-journal" hidden>
+      <header class="view-head">
+        <h1 id="h-journal">Observation journal</h1>
+        <p class="view-lead">Notes on what you saw in the sky. Entries are saved only in this browser.</p>
+      </header>
+      <div class="journal-layout">
+        <form class="panel journal-form" id="journal-form" novalidate>
+          <h2 class="panel__title" id="j-form-title">New entry</h2>
+          <div class="form-row">
+            <label>Date<input type="date" id="j-date" min="1900-01-01" max="2100-12-31" required /></label>
+            <label>Time <span class="muted">(optional)</span><input type="time" id="j-time" /></label>
+          </div>
+          <p class="moon-preview" id="j-moon-preview" aria-live="polite"></p>
+          <fieldset class="form-kind">
+            <legend class="visually-hidden">Entry type</legend>
+            <div class="seg">
+              <label><input type="radio" name="j-kind" value="observation" checked /><span>Observation</span></label>
+              <label><input type="radio" name="j-kind" value="event" /><span>Saved event</span></label>
+            </div>
+          </fieldset>
+          <label>Title<input type="text" id="j-title" maxlength="120" placeholder="e.g. Crescent over the rooftops" autocomplete="off" /></label>
+          <div class="form-row">
+            <label>Sky
+              <select id="j-sky"><option value="">Not recorded</option><option>clear</option><option>hazy</option><option>partly cloudy</option><option>cloudy</option></select>
+            </label>
+            <label>Observed with
+              <select id="j-gear"><option value="">Not recorded</option><option>naked eye</option><option>binoculars</option><option>telescope</option><option>camera</option></select>
+            </label>
+          </div>
+          <label>Notes<textarea id="j-notes" rows="5" maxlength="5000" placeholder="What did you notice? Colours, craters, the terminator, earthshine…"></textarea></label>
+          <p class="form-error" id="j-error" role="alert"></p>
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary" id="j-submit">Save entry</button>
+            <button type="button" class="btn btn--ghost" id="j-cancel" hidden>Cancel</button>
+          </div>
+        </form>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+        <div class="journal-main">
+          <div class="journal-toolbar">
+            <div class="seg seg--buttons" id="j-filters" role="group" aria-label="Filter entries">
+              <button type="button" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" data-filter="observation" aria-pressed="false">Observations</button>
+              <button type="button" data-filter="event" aria-pressed="false">Saved events</button>
+            </div>
+            <label class="search"><span class="visually-hidden">Search entries</span><span data-icon="search" data-icon-size="16"></span><input type="search" id="j-search" placeholder="Search" autocomplete="off" /></label>
+          </div>
+          <div class="journal-meta">
+            <span id="j-count" class="muted small"></span>
+            <span class="journal-meta__buttons">
+              <button type="button" class="btn btn--ghost btn--small" id="j-export"><span data-icon="download" data-icon-size="16"></span>Export</button>
+              <button type="button" class="btn btn--ghost btn--small" id="j-import"><span data-icon="upload" data-icon-size="16"></span>Import</button>
+              <input type="file" id="j-import-file" accept="application/json,.json" hidden />
+            </span>
+          </div>
+          <p class="notice" id="j-storage-note" hidden>Your browser is blocking storage, so entries will be lost when you close this page. Use Export to keep a copy.</p>
+          <ul class="entry-list" id="j-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Phases calculated locally · Eclipse data: NASA GSFC · Moon image: NASA · Your journal and settings never leave this browser.</p>
+  </footer>
+
+  <script src="vendor/three.min.js"></script>
   <script src="moon-texture.js"></script>
   <script src="astronomy.js"></script>
+  <script src="settings.js"></script>
+  <script src="icons.js"></script>
+  <script src="ui.js"></script>
   <script src="moon.js"></script>
   <script src="calendar.js"></script>
-  <script src="settings.js"></script>
+  <script src="events.js"></script>
+  <script src="surface.js"></script>
+  <script src="journal.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
