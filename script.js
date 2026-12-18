@@ -267,6 +267,7 @@
   function initMoon() {
     const textureSource = typeof MOON_TEXTURE_URL !== "undefined" ? MOON_TEXTURE_URL : "assets/moon.jpg";
     moonOk = MoonScene.init(els.canvas, textureSource, {
+      reliefUrl: "assets/moon-relief.jpg",
       onLoad: () => { els.status.hidden = true; },
       onTextureError: () => {
         els.status.hidden = true;
