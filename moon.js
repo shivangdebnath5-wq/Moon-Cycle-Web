@@ -12,13 +12,14 @@
 
 const MoonScene = (() => {
   const RADIUS = 1.6;
+  const RELIEF_SCALE = 0.12; // bump strength, tuned by eye: higher looks noisy and hides markers
   const NEAR_SIDE_Y = -Math.PI / 2; // lon 0 faces the camera
   const DEFAULT_TILT = 0.05;
   const MAX_TILT = 1.4;
   const SPIN_SPEED = 0.1; // radians per second
   const SPIN_RESUME_MS = 2500; // idle time after a drag before auto-rotate resumes
 
-  let scene, camera, renderer, moon, light, ambient, rim, material, geometry, texture;
+  let scene, camera, renderer, moon, light, ambient, rim, material, geometry, texture, reliefTexture;
   let marker = null;
   let container, canvas, resizeObserver;
   let rotationY = NEAR_SIDE_Y, rotationX = DEFAULT_TILT;
@@ -111,6 +112,25 @@ const MoonScene = (() => {
           hooks.onTextureError && hooks.onTextureError(err);
         }
       );
+
+      // Optional crater relief (NASA LOLA elevation). It loads after the colour map and
+      // only changes how light catches the surface, so phase lighting is untouched.
+      if (hooks.reliefUrl) {
+        new THREE.TextureLoader().load(
+          hooks.reliefUrl,
+          (tex) => {
+            if (!renderer) { tex.dispose(); return; } // scene was disposed while loading
+            reliefTexture = tex;
+            tex.anisotropy = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1;
+            material.bumpMap = tex;
+            material.bumpScale = hooks.reliefScale || RELIEF_SCALE;
+            material.needsUpdate = true;
+            needsRender = true;
+          },
+          undefined,
+          (err) => console.warn("Moon relief map failed to load (colour map still used):", err)
+        );
+      }
 
       attachHandlers();
       resizeObserver = new ResizeObserver(() => onResize());
@@ -358,6 +378,7 @@ const MoonScene = (() => {
     if (geometry) geometry.dispose();
     if (material) material.dispose();
     if (texture) texture.dispose();
+    if (reliefTexture) reliefTexture.dispose();
     if (renderer) {
       renderer.dispose();
       if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);

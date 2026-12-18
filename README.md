@@ -55,6 +55,7 @@ icons.js, ui.js     icons, phase discs, formatting, tooltips, toasts
 moon-texture.js     NASA Moon texture (embedded)
 vendor/three.min.js Three.js r128, self-hosted
 assets/stars.jpg    background star field
+assets/moon-relief.jpg  NASA LOLA elevation map, used as a bump map for crater relief
 tests/              astronomy tests
 ```
 
@@ -66,4 +67,4 @@ Preferences and journal entries are kept in `localStorage` and never leave the b
 
 ## Credits
 
-Moon image: NASA. Eclipse data: NASA GSFC / Fred Espenak. Algorithms: Jean Meeus. 3D: [Three.js](https://threejs.org/) (MIT).
+Moon image: NASA. Crater relief: NASA LRO/LOLA elevation (CGI Moon Kit, SVS 4720). Eclipse data: NASA GSFC / Fred Espenak. Algorithms: Jean Meeus. 3D: [Three.js](https://threejs.org/) (MIT).
