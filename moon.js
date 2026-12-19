@@ -12,7 +12,7 @@
 
 const MoonScene = (() => {
   const RADIUS = 1.6;
-  const RELIEF_SCALE = 0.12; // bump strength, tuned by eye: higher looks noisy and hides markers
+  const RELIEF_SCALE = 0.075; // bump strength, kept low for a natural NASA-style look
   const NEAR_SIDE_Y = -Math.PI / 2; // lon 0 faces the camera
   const DEFAULT_TILT = 0.05;
   const MAX_TILT = 1.4;
